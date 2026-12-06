@@ -1,14 +1,18 @@
-// Replace with your actual ICET API domain
-const BASE_URL = "https://your-api-domain.com/api/BankLoan";
+// FreeProjectAPI BankLoan Base URL
+const BASE_URL = "https://api.freeprojectapi.com/api/BankLoan";
 
-// Page load weddi applications tika load kirima
+// Load all loan applications when the page loads
 LoadAllApplicationsOnAction();
 
 // 1. LOGIN FUNCTION
+/**
+ * Authenticate the customer with username and password and populate Customer ID fields on success.
+ */
 function LoginOnAction() {
     const myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
 
+    // Build login payload from navbar inputs
     const raw = JSON.stringify({
         "userName": document.getElementById("txtUsername").value,
         "password": document.getElementById("txtPassword").value
@@ -21,6 +25,7 @@ function LoginOnAction() {
         redirect: "follow"
     };
 
+    // Send login request and show status message
     fetch(BASE_URL + "/login", requestOptions)
         .then((response) => response.json())
         .then((result) => {
@@ -38,10 +43,14 @@ function LoginOnAction() {
 }
 
 // 2. REGISTER CUSTOMER
+/**
+ * Register a new customer account using the registration form inputs.
+ */
 function RegisterCustomerOnAction() {
     const myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
 
+    // Build registration payload
     const raw = JSON.stringify({
         "userName": document.getElementById("txtRegUsername").value,
         "fullName": document.getElementById("txtRegFullName").value,
@@ -56,6 +65,7 @@ function RegisterCustomerOnAction() {
         redirect: "follow"
     };
 
+    // Submit new customer details and display result
     fetch(BASE_URL + "/RegisterCustomer", requestOptions)
         .then((response) => response.json())
         .then((result) => {
@@ -69,12 +79,16 @@ function RegisterCustomerOnAction() {
 }
 
 // 3. SUBMIT NEW LOAN APPLICATION
+/**
+ * Submit a new loan application and refresh the applications table on success.
+ */
 function AddApplicationOnAction() {
     const myHeaders = new Headers();
     myHeaders.append("Content-Type", "application/json");
 
     let dobValue = document.getElementById("txtDob").value;
 
+    // Build loan application payload from form fields
     const raw = JSON.stringify({
         "fullName": document.getElementById("txtFullName").value,
         "panCard": document.getElementById("txtPanCard").value,
@@ -100,6 +114,7 @@ function AddApplicationOnAction() {
         redirect: "follow"
     };
 
+    // Post application and reload table when submitted
     fetch(BASE_URL + "/AddNewApplication", requestOptions)
         .then((response) => response.json())
         .then((result) => {
@@ -114,6 +129,9 @@ function AddApplicationOnAction() {
 }
 
 // 4. LOAD ALL APPLICATIONS
+/**
+ * Fetch all loan applications from the API and render them in the table.
+ */
 function LoadAllApplicationsOnAction() {
     const requestOptions = {
         method: "GET",
@@ -130,6 +148,9 @@ function LoadAllApplicationsOnAction() {
 }
 
 // 5. LOAD MY APPLICATIONS (BY CUSTOMER ID)
+/**
+ * Filter and display loan applications belonging to the entered Customer ID.
+ */
 function LoadMyApplicationsOnAction() {
     let customerId = document.getElementById("txtFilterCustId").value;
 
@@ -148,6 +169,9 @@ function LoadMyApplicationsOnAction() {
 }
 
 // 6. CHECK APPLICATION STATUS (BY PAN CARD & STATUS)
+/**
+ * Look up loan applications matching the given PAN card number and approval status.
+ */
 function CheckStatusOnAction() {
     let panCard = document.getElementById("txtCheckPan").value;
     let status = document.getElementById("cmbCheckStatus").value;
@@ -161,15 +185,21 @@ function CheckStatusOnAction() {
         .then((response) => response.json())
         .then((result) => {
             const apps = result.data ? result.data : result;
+            // Wrap single-object responses in an array for the table renderer
             DisplayApplicationsTable(Array.isArray(apps) ? apps : [apps]);
         })
         .catch((error) => console.error(error));
 }
 
 // TABLE DISPLAY HELPER
+/**
+ * Render an array of loan application objects into the applications table body.
+ * @param {Array<Object>} apps - List of loan application records.
+ */
 function DisplayApplicationsTable(apps) {
     let rows = "";
 
+    // Build HTML table rows for each application
     for (let i = 0; i < apps.length; i++) {
         let id = apps[i].applicationId || apps[i].id || (i + 1);
         rows += `
